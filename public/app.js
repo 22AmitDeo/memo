@@ -260,8 +260,10 @@ input.addEventListener("keydown", (e) => {
 function autosize() {
   input.style.height = "auto";
   input.style.height = `${Math.min(input.scrollHeight, 200)}px`;
+  input.style.overflowY = input.scrollHeight > 200 ? "auto" : "hidden";
 }
 input.addEventListener("input", autosize);
+autosize();
 
 stopBtn.addEventListener("click", () => controller?.abort());
 $("#new-chat").addEventListener("click", () => openThread(null));
