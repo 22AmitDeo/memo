@@ -45,7 +45,7 @@ The UI shows each stage as it happens: recalled conversations, missing dates, ev
 - **Stateless.** No tool needs a session, so each request gets its own server object and nothing is kept between requests.
 - **A tool here, context in the chat.** Memo's own chat still recalls before each model call. An outside client runs its own loop, so a tool is the only way in. Both use the same `recall()`.
 - **Dates stay in code.** The caller passes the user's words, and the reply holds the resolved days plus the dates that have no conversation, so the model can say so.
-- **This computer only.** The endpoint has no login, so it checks the caller's address, and the `Host` and `Origin` headers against websites and DNS rebinding.
+- **This computer only.** Memo has no login, so the whole app listens on loopback alone, and checks the `Host` and `Origin` headers against other websites and DNS rebinding.
 - **Errors the model can fix.** An unknown id or timezone comes back as a tool error that says what to send instead.
 
 Known limit: saved text reaches later prompts, so a client that saves hostile text could try to steer an answer. The server's instructions tell clients to treat memory as a record, which lowers that risk but does not remove it.

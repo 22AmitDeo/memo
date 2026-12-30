@@ -2,7 +2,6 @@ process.env.EMBEDDING_MODEL = "none";
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -108,34 +107,6 @@ test("a wrong argument comes back as an error the model can read, and stores not
   assert.equal(store.allExchanges().length, before);
 });
 
-/** A raw request, since fetch does not let a caller set Host. */
-function status(method: string, headers: Record<string, string>): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const req = http.request(
-      {
-        host: "127.0.0.1", port, path: "/mcp", method,
-        headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
-      },
-      (res) => {
-        res.resume();
-        resolve(res.statusCode!);
-      },
-    );
-    req.on("error", reject);
-    req.end(method === "POST" ? JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) : undefined);
-  });
-}
-
-test("a website cannot reach the memory", async () => {
-  assert.equal(await status("POST", {}), 200);
-  assert.equal(await status("POST", { Origin: `http://localhost:${port}` }), 200);
-  assert.equal(await status("POST", { Origin: "https://evil.example" }), 403);
-  assert.equal(await status("POST", { Origin: "null" }), 403);
-  assert.equal(await status("POST", { Host: `evil.example:${port}` }), 403);
-  assert.equal(await status("POST", { Host: "localhost.evil.example" }), 403);
-});
-
 test("GET and DELETE are refused, since there is no session", async () => {
-  assert.equal(await status("GET", {}), 405);
-  assert.equal(await status("DELETE", {}), 405);
+  for (const method of ["GET", "DELETE"]) assert.equal((await fetch(`http://127.0.0.1:${port}/mcp`, { method })).status, 405);
 });

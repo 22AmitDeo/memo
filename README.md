@@ -30,7 +30,11 @@ Then ask something like "What did I ask Memo about Postgres last Tuesday?"
 | `get_conversation` | Returns one whole conversation with its sources |
 | `save_memory` | Stores a question and its answer |
 
-The endpoint only answers programs on this computer. It refuses the local network and websites open in your browser. No tool deletes anything.
+No tool deletes anything.
+
+## Privacy
+
+Memo has no login, so the chat, its API and the MCP endpoint only answer this computer. They refuse other devices on your network and other websites open in your browser.
 
 ## How it works
 

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runTurn, type AgentEvent } from "./agent/agent.ts";
 import { config, missingKeys } from "./config.ts";
+import { localOnly } from "./localOnly.ts";
 import { mcpRouter } from "./mcp/http.ts";
 import { MemoryStore } from "./memory/store.ts";
 import { safeTimeZone } from "./util/time.ts";
@@ -12,6 +13,7 @@ const store = new MemoryStore(config.dataDir);
 const busyThreads = new Set<string>();
 
 const app = express();
+app.use(localOnly);
 app.use(express.json({ limit: "1mb" }));
 app.use("/mcp", mcpRouter(store));
 app.use(express.static(path.join(root, "public")));
@@ -86,7 +88,8 @@ function friendlyError(err: unknown): string {
   return e.message ?? "Something went wrong.";
 }
 
-app.listen(config.port, () => {
+// Loopback only, so other devices on the network cannot connect at all.
+app.listen(config.port, "127.0.0.1", () => {
   const missing = missingKeys();
   console.log(`Memo running at http://localhost:${config.port}  (model: ${config.openai.model})`);
   console.log(`MCP endpoint at http://localhost:${config.port}/mcp`);
