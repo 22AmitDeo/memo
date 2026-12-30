@@ -37,11 +37,24 @@ The UI shows each stage as it happens: recalled conversations, missing dates, ev
 - **Answer quality is set in the prompt:** answer first and concisely, search anything that changes, prefer primary sources (with a `domains` filter), cite every claim, and say "couldn't verify" rather than guess.
 - **Small, portable stack:** a hand-written loop over Chat Completions works with any OpenAI-compatible endpoint. Tavily returns LLM-ready snippets with date filters. Memory is a single JSON file (sub-millisecond scans at personal scale, no native modules). Vanilla JS UI, no build step. Embeddings are optional so Groq (and other hosts without an embed API) still get strong date + BM25 recall.
 
+## The MCP server
+
+`/mcp` offers the same memory to other AI tools, through `search_memory`, `get_conversation` and `save_memory`.
+
+- **HTTP inside the app, not a stdio process.** The store is one JSON file held in this process's memory. A second process would overwrite what the chat saves, so both share one store.
+- **Stateless.** No tool needs a session, so each request gets its own server object and nothing is kept between requests.
+- **A tool here, context in the chat.** Memo's own chat still recalls before each model call. An outside client runs its own loop, so a tool is the only way in. Both use the same `recall()`.
+- **Dates stay in code.** The caller passes the user's words, and the reply holds the resolved days plus the dates that have no conversation, so the model can say so.
+- **This computer only.** The endpoint has no login, so it checks the caller's address, and the `Host` and `Origin` headers against websites and DNS rebinding.
+- **Errors the model can fix.** An unknown id or timezone comes back as a tool error that says what to send instead.
+
+Known limit: saved text reaches later prompts, so a client that saves hostile text could try to steer an answer. The server's instructions tell clients to treat memory as a record, which lowers that risk but does not remove it.
+
 ## Considered and rejected
 
 | Option | Why not |
 |---|---|
-| Memory as a second tool (`recall(date, topic)`) | Breaks the one-tool rule, adds a round-trip, and models sometimes skip it |
+| Memory as a second tool in the chat (`recall(date, topic)`) | Breaks the one-tool rule, adds a round-trip, and models sometimes skip it |
 | Whole history in context | Cost and latency grow without limit; relevant turns get drowned out |
 | LLM query-rewrite / date-parse pre-step | Adds 0.5–1 s to every turn for something code does exactly |
 | Summarised "facts" memory only | Lossy; drops the exact numbers that "still correct?" needs |
