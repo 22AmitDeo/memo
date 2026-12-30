@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runTurn, type AgentEvent } from "./agent/agent.ts";
 import { config, missingKeys } from "./config.ts";
+import { mcpRouter } from "./mcp/http.ts";
 import { MemoryStore } from "./memory/store.ts";
 import { safeTimeZone } from "./util/time.ts";
 
@@ -12,6 +13,7 @@ const busyThreads = new Set<string>();
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
+app.use("/mcp", mcpRouter(store));
 app.use(express.static(path.join(root, "public")));
 const modules = path.join(root, "node_modules");
 app.get("/vendor/marked.js", (_req, res) => res.sendFile(path.join(modules, "marked/lib/marked.umd.js")));
@@ -87,5 +89,6 @@ function friendlyError(err: unknown): string {
 app.listen(config.port, () => {
   const missing = missingKeys();
   console.log(`Memo running at http://localhost:${config.port}  (model: ${config.openai.model})`);
+  console.log(`MCP endpoint at http://localhost:${config.port}/mcp`);
   if (missing.length) console.warn(`Missing ${missing.join(", ")}: copy .env.example to .env and fill them in.`);
 });
