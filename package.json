@@ -1,7 +1,8 @@
 {
   "name": "memo",
   "version": "1.0.0",
-  "description": "A fast, honest chat agent with web search and long-term, date-aware memory of past conversations.",
+  "description": "A chat agent with cited web search and a date-aware memory that other AI tools can use over MCP.",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "engines": {
